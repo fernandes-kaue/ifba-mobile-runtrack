@@ -5,12 +5,7 @@
 > **Aluno:** Kauê Santos Fernandes  
 > **Instituição:** Instituto Federal da Bahia (IFBA) — Campus Vitória da Conquista  
 > **Tema Aprovado:** ID 14 — RunTrack (Acompanhamento e registro de treinos de corrida de rua)  
-> **Repositório Oficial:** [https://github.com/fernandes-kaue/ifba-mobile-runtrack](https://github.com/fernandes-kaue/ifba-mobile-runtrack)  
-
----
-
-## 📹 Vídeo de Apresentação e Demonstração
-- **Link do Vídeo (máx. 3 minutos):** [Clique aqui para assistir ao vídeo no YouTube / Google Drive](https://link-do-seu-video-aqui)  
+> **Repositório Oficial:** [https://github.com/fernandes-kaue/ifba-mobile-runtrack](https://github.com/fernandes-kaue/ifba-mobile-runtrack)
 
 ---
 
