@@ -26,9 +26,9 @@ Na **Avaliação II**, a arquitetura foi estendida para um modelo cliente-servid
 | **3. Substituição TOTAL do JSON Estático (Item 3)** | As chamadas locais a `rootBundle.loadString` foram eliminadas. Todo o carregamento, cadastro, comentários e curtidas ocorrem via requisições HTTP REST aos serviços. |
 | **4. Um Serviço Web por Container Docker (Item 4)** | **Serviço 1 (`runtrack_treinos`):** Flask na porta `5051` (feed, treinos, paginação, likes).<br>**Serviço 2 (`runtrack_comentarios`):** Flask na porta `5052` (comentários vinculados, publicação e exclusão). |
 | **5. Banco de Dados e Servidor de Arquivos em Docker (Item 5)** | **Banco de Dados (`runtrack_banco`):** Container PostgreSQL 16 na porta `5439` com persistência em volume.<br>**Servidor de Arquivos (`runtrack_arquivos`):** Container Nginx na porta `5053` servindo imagens de treinos e avatares via HTTP. |
-| **6. Mecanismo de Lazy-Loading (Item 6)** | Implementado no feed principal (`treinos.dart`): os treinos são carregados em lotes de 4 itens via `GET /treinos?pagina=X&tamanho=4`. Ao rolar o feed, o `ScrollController` detecta a aproximação do rodapé, exibe o indicador visual de lazy-loading e anexa dinamicamente os novos dados vindos do container. |
+| **6. Mecanismo de Lazy-Loading (Item 6)** | Implementado no feed principal (`treinos.dart`): cada página ocupa uma tela e exibe exatamente 4 treinos em grade 2×2, obtidos via `GET /treinos?pagina=X&tamanho=4`. Ao rolar até o fim da tela, o `ScrollController` detecta a aproximação do rodapé, exibe o indicador visual e busca automaticamente a próxima página com mais 4 treinos. |
 | **7. Liberdade de Linguagem/Banco (Item 7)** | Back-End construído em Python 3.12 com Flask, Flask-CORS e PostgreSQL 16. |
-| **8 e 9. Vídeo Explicativo de até 4 min (Itens 8 e 9)** | Roteiro estruturado cobrindo a arquitetura em Docker, a demonstração do lazy-loading e operações completas no app. |
+| **8 e 9. Vídeo Explicativo de até 4 min (Itens 8 e 9)** | Vídeo demonstrando a arquitetura em Docker, o lazy-loading e as operações do app. |
 | **10. Repositório Git com Front e Back (Item 10)** | Código unificado contendo o aplicativo Flutter e a pasta `backend/` com `compose.yaml` e `Dockerfile`s. |
 
 ---
@@ -65,7 +65,7 @@ PROJETO/
 │   ├── componentes/
 │   │   └── cartao_treino.dart               # Carregamento de mídias remotas via servidor_arquivos
 │   └── telas/
-│       ├── treinos.dart                     # Feed com Lazy-Loading infinito e Pull-to-Refresh
+│       ├── treinos.dart                     # Feed com 4 cards por tela, lazy-loading e Pull-to-Refresh
 │       ├── detalhes.dart                    # Consumo assíncrono, likes e exclusão de comentários
 │       ├── novo_treino.dart                 # Persistência de treinos via POST HTTP
 │       └── login.dart                       # Identificação e perfil do atleta
@@ -136,7 +136,7 @@ python3 -m venv /tmp/runtrack-venv
 - `GET /` — Healthcheck do serviço.
 - `GET /comentarios?workoutId=<id>` — Comentários de um treino específico.
 - `POST /comentarios` — Publica comentário de atleta autenticado.
-- `DELETE /comentarios/<id>` — Exclui comentário no banco de dados (`Dismissible`).
+- `DELETE /comentarios/<id>` — Exclui o comentário do próprio autor (`Dismissible`; envia o cabeçalho `X-User-Email`).
 
 ### Servidor de Arquivos (`:5053`)
 - `GET /imagens/<arquivo>` — Retorna imagem de percurso ou avatar com cabeçalhos CORS liberados.
