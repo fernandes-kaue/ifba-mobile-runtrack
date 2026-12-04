@@ -4,136 +4,141 @@
 > **Professor:** Luis Paulo da Silva Carvalho  
 > **Aluno:** Kauê Santos Fernandes  
 > **Instituição:** Instituto Federal da Bahia (IFBA) — Campus Vitória da Conquista  
-> **Tema Aprovado:** ID 14 — RunTrack (Acompanhamento e registro de treinos de corrida de rua)  
-> **Repositório Oficial:** [https://github.com/fernandes-kaue/ifba-mobile-runtrack](https://github.com/fernandes-kaue/ifba-mobile-runtrack)
+> **Tema Homologado:** ID 14 — RunTrack (Acompanhamento e registro de treinos de corrida de rua)  
+> **Etapa Atual:** **Avaliação II — Back-End com Web Services, Docker e Lazy-Loading**  
+> **Repositório Oficial:** [https://github.com/fernandes-kaue/ifba-mobile-runtrack](https://github.com/fernandes-kaue/ifba-mobile-runtrack)  
 
 ---
 
-## 📖 Sobre o Aplicativo
-O **RunTrack** é um aplicativo mobile desenvolvido em **Flutter e Dart** para acompanhamento, visualização e registro de treinos de corrida de rua. 
+## 📖 Sobre o Projeto
+O **RunTrack** é um aplicativo mobile desenvolvido em **Flutter e Dart** para acompanhamento, visualização e registro de treinos de corrida de rua.
 
-O projeto adota a arquitetura, convenções e organização canônicas trabalhadas pelo professor em sala de aula (projeto de referência *Marcas*), estruturado para atender com rigor a todos os requisitos da **Avaliação I (Front-End)** e preparando a base para a futura integração com API REST na **Avaliação II (Back-End)**.
+Na **Avaliação II**, a arquitetura foi estendida para um modelo cliente-servidor distribuído em **containers Docker**, substituindo totalmente os arquivos JSON locais da primeira etapa por serviços web RESTful em Python/Flask, banco de dados relacional PostgreSQL e servidor Nginx para mídias, com suporte nativo a **lazy-loading** no feed principal.
 
 ---
 
-## 🎯 Atendimento aos Requisitos do Edital
+## 🎯 Atendimento aos Requisitos do Edital (Avaliação II)
 
 | Requisito do Edital | Como o RunTrack Implementa |
 | :--- | :--- |
-| **Mínimo de 2 telas com listagem (Item 11)** | Implementa **4 telas integradas**: **Treinos** (listagem em grid com busca), **Detalhes** (carrossel de fotos, estatísticas e listagem de comentários com exclusão via gesto), **Identificação e Perfil** (login com formulário e painel do atleta) e **Novo Treino** (cadastro com cálculo automático de ritmo). |
-| **Login e Logoff Mockado (Itens 12 e 13)** | Implementado via classe `Autenticador` com tela dedicada de login contendo campos de e-mail e senha, botão de atalho para preenchimento de teste rápido, controle de sessão em memória (`Usuario`) e feedback visual com o pacote `toast`. |
-| **Modo Visitante vs. Logado (Item 12)** | **Visitante:** pode navegar livremente pelo feed público de treinos, realizar buscas textuais, inspecionar detalhes completos e disparar o compartilhamento nativo via `share_plus`.<br>**Logado:** ganha acesso aos controles sociais (curtir treinos com contador dinâmico, publicar comentários e remover seus próprios comentários via `Dismissible`), além do cadastro de novos treinos via `FloatingActionButton`. |
-| **Manipulação via JSON Estático (Item 14)** | Carga inicial e consumo dinâmico a partir dos arquivos locais `recursos/jsons/treinos.json` e `recursos/jsons/comentarios.json` através de `rootBundle` e `json.decode`, com persistência em memória durante a sessão. |
-| **Tema Exclusivo (Item 4)** | Tema esportivo focado em treinos de corrida e bem-estar (Tema ID 14 homologado na planilha oficial), sem relação com produtos comerciais ou marcas. |
-| **Entrega via Git (Item 15)** | Repositório estruturado no GitHub com histórico de commits granulares cobrindo todo o ciclo de desenvolvimento do projeto. |
+| **1. Aproveitamento do Front-End (Item 1)** | Todo o código de telas e componentes da Avaliação I foi preservado e integrado à camada de serviços HTTP. |
+| **2. Manutenção do Tema (Item 2)** | Tema original estritamente mantido: acompanhamento de corridas de rua, atletas, métricas de pace e altimetria. |
+| **3. Substituição TOTAL do JSON Estático (Item 3)** | As chamadas locais a `rootBundle.loadString` foram eliminadas. Todo o carregamento, cadastro, comentários e curtidas ocorrem via requisições HTTP REST aos serviços. |
+| **4. Um Serviço Web por Container Docker (Item 4)** | **Serviço 1 (`runtrack_treinos`):** Flask na porta `5051` (feed, treinos, paginação, likes).<br>**Serviço 2 (`runtrack_comentarios`):** Flask na porta `5052` (comentários vinculados, publicação e exclusão). |
+| **5. Banco de Dados e Servidor de Arquivos em Docker (Item 5)** | **Banco de Dados (`runtrack_banco`):** Container PostgreSQL 16 na porta `5439` com persistência em volume.<br>**Servidor de Arquivos (`runtrack_arquivos`):** Container Nginx na porta `5053` servindo imagens de treinos e avatares via HTTP. |
+| **6. Mecanismo de Lazy-Loading (Item 6)** | Implementado no feed principal (`treinos.dart`): os treinos são carregados em lotes de 4 itens via `GET /treinos?pagina=X&tamanho=4`. Ao rolar o feed, o `ScrollController` detecta a aproximação do rodapé, exibe o indicador visual de lazy-loading e anexa dinamicamente os novos dados vindos do container. |
+| **7. Liberdade de Linguagem/Banco (Item 7)** | Back-End construído em Python 3.12 com Flask, Flask-CORS e PostgreSQL 16 com fallback resiliente para SQLite. |
+| **8 e 9. Vídeo Explicativo de até 4 min (Itens 8 e 9)** | Roteiro estruturado cobrindo a arquitetura em Docker, a demonstração do lazy-loading e operações completas no app. |
+| **10. Repositório Git com Front e Back (Item 10)** | Código unificado contendo o aplicativo Flutter e a pasta `backend/` com `compose.yaml` e `Dockerfile`s. |
 
 ---
 
-## 🔑 Credenciais Mockadas para Avaliação Rápida
+## 🏗️ Arquitetura Multi-Container Docker
 
-Na tela de **Identificação do Atleta**, é possível digitar manualmente ou acionar o botão **"Preencher Credenciais de Teste"**:
-- **E-mail:** `kaue@runtrack.com`
-- **Senha:** `123456`
-- **Atleta associado:** Kauê Fernandes
-
----
-
-## 📱 Telas e Componentes da Aplicação
-
-### 1. Feed de Treinos (`lib/telas/treinos.dart`)
-- **Barra Superior (AppBar):** Campo de busca textual em tempo real por título de treino ou atleta, e atalho para a tela de autenticação/perfil.
-- **Grid de Treinos:** Cartões responsivos (`CartaoTreino`) com foto ilustrativa, avatar do atleta, distância (km), ritmo médio (*pace* em min/km), observações e contador de curtidas.
-- **Interações:** Atualização dinâmica por gesto (`RefreshIndicator`) e paginação por rolagem via `ScrollController`.
-- **Ação Rápida:** Botão flutuante (`FloatingActionButton`) para cadastrar novo treino (exibido para atletas autenticados).
-
-### 2. Detalhes do Treino (`lib/telas/detalhes.dart`)
-- **Carrossel de Fotos:** `PageView.builder` com fotos do percurso e indicador por pontos animado (`PageViewDotIndicator`).
-- **Controles de Interação (`ControlesUsuario`):** Botão de curtir (coração reativo com alternância visual e contador) e botão de compartilhamento externo nativo via `share_plus`.
-- **Cartão de Estatísticas (`CartaoDetalhesTreino`):** Quadro com distância, tempo de treino, ritmo médio (*pace*), ganho de altimetria acumulado e likes.
-- **Seção de Comentários:** Listagem de avaliações da comunidade (`CartaoComentario`) com suporte a exclusão de comentários do próprio autor via gesto de arrastar (`Dismissible`) e diálogo de confirmação (`AlertDialog`). Campo de envio imediato para atletas logados.
-
-### 3. Identificação e Perfil do Atleta (`lib/telas/login.dart`)
-- **Modo Visitante (Formulário):** Entradas validadas para e-mail e senha, alternância de visibilidade da senha, botão de preenchimento automático para testes e link para continuar navegando como visitante.
-- **Modo Autenticado (Perfil):** Exibição do avatar, nome, e-mail, resumo de treinos registrados na sessão e botão explícito de logoff / desconexão.
-
-### 4. Cadastro de Novo Treino (`lib/telas/novo_treino.dart`)
-- **Formulário com Validação:** Campos obrigatórios para título, tipo de treino (Longo, Intervalado, Regenerativo, Tempo Run, Fartlek), distância (km) e duração (minutos).
-- **Cálculo de Ritmo em Tempo Real:** Cálculo dinâmico do *pace* médio (minutos e segundos por km) atualizado instantaneamente à medida que distância e tempo são informados.
-- **Persistência em Memória:** Ao salvar, o novo treino é inserido no topo da lista global (`estadoApp.treinos`), atualizando o feed principal e ficando disponível para inspeção de detalhes.
-
----
-
-## 📂 Arquitetura do Código-Fonte
-
-A arquitetura do projeto segue o modelo canônico trabalhado em aula:
+A orquestração do ecossistema é gerenciada por um único arquivo `compose.yaml` na pasta `backend/`:
 
 ```
 PROJETO/
-├── recursos/
-│   ├── jsons/
-│   │   ├── treinos.json               # Base estática de treinos de corrida
-│   │   └── comentarios.json           # Base estática de comentários da comunidade
-│   └── imagens/
-│       ├── avatar.png                 # Foto de perfil padrão dos atletas
-│       └── treino.jpeg                # Foto ilustrativa dos treinos de corrida
+├── backend/
+│   ├── compose.yaml                         # Orquestrador Docker Compose
+│   ├── banco_dados/
+│   │   └── init.sql                         # DDL das tabelas e carga inicial de 12 treinos
+│   ├── servico_treinos/
+│   │   ├── Dockerfile                       # Imagem Python 3.12
+│   │   ├── requirements.txt                 # Flask, Flask-Cors, psycopg2-binary
+│   │   └── src/
+│   │       └── servico.py                   # API REST de Treinos (Porta 5051)
+│   ├── servico_comentarios/
+│   │   ├── Dockerfile                       # Imagem Python 3.12
+│   │   ├── requirements.txt                 # Flask, Flask-Cors, psycopg2-binary
+│   │   └── src/
+│   │       └── servico.py                   # API REST de Comentários (Porta 5052)
+│   └── servidor_arquivos/
+│       ├── Dockerfile                       # Imagem Nginx Alpine
+│       ├── nginx.conf                       # Configuração de CORS e cache de mídias
+│       └── imagens/                         # Mídias estáticas servidas via HTTP (Porta 5053)
 ├── lib/
-│   ├── main.dart                      # Ponto de entrada, ChangeNotifierProvider e roteamento
-│   ├── autenticador.dart              # Camada de autenticação mockada (login, logout, recuperarUsuario)
-│   ├── usuario.dart                   # Entidade Usuario (nome, e-mail)
-│   ├── gerenciador_estado.dart        # GerenciadorEstado (ChangeNotifier, EmExibicao, estadoApp)
+│   ├── servicos/
+│   │   ├── api_config.dart                  # Resolução dinâmica de host (Linux vs Emulador Android)
+│   │   ├── api_treinos.dart                 # Cliente HTTP para o servico_treinos (com paginação)
+│   │   └── api_comentarios.dart             # Cliente HTTP para o servico_comentarios
 │   ├── componentes/
-│   │   ├── cartao_treino.dart         # Card de exibição resumida do treino no grid
-│   │   ├── cartao_detalhes_treino.dart# Card com métricas detalhadas (km, tempo, pace, altimetria)
-│   │   ├── cartao_comentario.dart     # Card com comentário, autor e data formatada
-│   │   └── controles_usuario.dart     # Botões de curtir (coração) e compartilhar (share_plus)
+│   │   └── cartao_treino.dart               # Carregamento de mídias remotas via servidor_arquivos
 │   └── telas/
-│       ├── treinos.dart               # Tela de feed com busca em tempo real, grid e atalho para login/perfil
-│       ├── detalhes.dart              # Tela com carrossel de fotos, métricas, comentários e Dismissible
-│       ├── login.dart                 # Tela de identificação com credenciais de atleta e perfil
-│       └── novo_treino.dart           # Formulário de cadastro de novo treino com cálculo de pace automático
+│       ├── treinos.dart                     # Feed com Lazy-Loading infinito e Pull-to-Refresh
+│       ├── detalhes.dart                    # Consumo assíncrono, likes e exclusão de comentários
+│       ├── novo_treino.dart                 # Persistência de treinos via POST HTTP
+│       └── login.dart                       # Identificação e perfil do atleta
 └── test/
-    └── widget_test.dart               # Smoke test de inicialização do aplicativo
+    ├── widget_test.dart                     # Smoke test de inicialização
+    └── api_test.dart                        # Testes unitários da configuração de rede
 ```
-
----
-
-## 📦 Pacotes e Dependências Utilizadas
-
-- **`provider`:** Gerenciamento centralizado de estado reativo da aplicação.
-- **`intl`:** Formatação amigável de datas e horários nos comentários.
-- **`toast`:** Mensagens temporárias de feedback de ações (login, logout, comentários, cadastro).
-- **`share_plus`:** Compartilhamento nativo de treinos com outros aplicativos.
-- **`page_view_dot_indicator`:** Indicador visual em pontos para o carrossel de fotos.
 
 ---
 
 ## 🚀 Como Executar o Projeto
 
 ### Pré-requisitos
-- Flutter SDK $\ge$ 3.13.0 instalado e configurado no PATH
-- Emulador Android (Android SDK) configurado ou ambiente Desktop Linux
+- **Docker Engine** e **Docker Compose** instalados e em execução.
+- **Flutter SDK 3.13+ / Dart 3+**.
 
-### Execução
+### 1. Inicializar os Containers Docker (Back-End)
+Na raiz do projeto, acesse a pasta do backend e suba os containers:
 
-1. Clone o repositório ou navegue até a pasta raiz:
-   ```bash
-   git clone https://github.com/fernandes-kaue/ifba-mobile-runtrack.git
-   cd ifba-mobile-runtrack
-   ```
+```bash
+cd backend
+docker compose up -d --build
+```
 
-2. Obtenha as dependências do projeto:
-   ```bash
-   flutter pub get
-   ```
+Para verificar o status e a saúde dos containers:
+```bash
+docker compose ps
+```
+Você verá os 4 serviços ativos:
+- `runtrack_treinos` (`http://localhost:5051`)
+- `runtrack_comentarios` (`http://localhost:5052`)
+- `runtrack_arquivos` (`http://localhost:5053`)
+- `runtrack_banco` (`localhost:5439`)
 
-3. Execute a validação estática de código e os testes:
-   ```bash
-   flutter analyze
-   flutter test
-   ```
+### 2. Executar o Aplicativo Flutter (Front-End)
+Na raiz do projeto:
 
-4. Execute o aplicativo no emulador ou dispositivo conectado:
-   ```bash
-   flutter run
-   ```
-   *(Ou execute diretamente no desktop Linux com `flutter run -d linux`)*
+```bash
+flutter pub get
+flutter run -d linux
+# ou no emulador Android / navegador:
+# flutter run
+```
+
+### 3. Executar os Testes Automatizados
+```bash
+flutter analyze
+flutter test
+```
+
+---
+
+## 🔌 Especificação dos Endpoints REST
+
+### Serviço de Treinos (`:5051`)
+- `GET /` — Healthcheck e lista de endpoints.
+- `GET /treinos?pagina=1&tamanho=4&busca=orla` — Paginação e filtro para lazy-loading.
+- `GET /treinos/<id>` — Detalhes de um treino.
+- `POST /treinos` — Cadastra novo treino no banco de dados.
+- `POST /treinos/<id>/curtir` — Alterna curtida e atualiza contador persistente.
+
+### Serviço de Comentários (`:5052`)
+- `GET /` — Healthcheck do serviço.
+- `GET /comentarios?workoutId=<id>` — Comentários de um treino específico.
+- `POST /comentarios` — Publica comentário de atleta autenticado.
+- `DELETE /comentarios/<id>` — Exclui comentário no banco de dados (`Dismissible`).
+
+### Servidor de Arquivos (`:5053`)
+- `GET /imagens/<arquivo>` — Retorna imagem de percurso ou avatar com cabeçalhos CORS liberados.
+
+---
+
+## 🔑 Credenciais de Teste para Avaliação Rápida
+- **E-mail:** `kaue@runtrack.com`
+- **Senha:** `123456`
+- **Atleta associado:** Kauê Fernandes

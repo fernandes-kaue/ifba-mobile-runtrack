@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runtrack/gerenciador_estado.dart';
+import 'package:runtrack/servicos/api_treinos.dart';
 import 'package:toast/toast.dart';
 
 class NovoTreino extends StatefulWidget {
@@ -54,7 +55,7 @@ class _NovoTreinoState extends State<NovoTreino> {
     return "0:00 min/km";
   }
 
-  void _salvarTreino() {
+  Future<void> _salvarTreino() async {
     if (_formKey.currentState!.validate()) {
       final distancia =
           double.tryParse(_controladorDistancia.text.replaceAll(',', '.')) ??
@@ -64,7 +65,6 @@ class _NovoTreinoState extends State<NovoTreino> {
       final pace = _calcularPace();
 
       final novoTreino = {
-        "_id": DateTime.now().millisecondsSinceEpoch,
         "datetime": DateTime.now().toIso8601String(),
         "athlete": {
           "name": estadoApp.usuario?.nome ?? "Kauê Fernandes",
@@ -85,13 +85,23 @@ class _NovoTreinoState extends State<NovoTreino> {
         },
       };
 
-      estadoApp.adicionarTreino(novoTreino);
-
-      Toast.show(
-        "Treino salvo com sucesso!",
-        duration: Toast.lengthLong,
-        gravity: Toast.bottom,
-      );
+      try {
+        final cadastrado = await ApiTreinos.cadastrarTreino(novoTreino);
+        estadoApp.adicionarTreino(cadastrado);
+        Toast.show(
+          "Treino salvo no back-end com sucesso!",
+          duration: Toast.lengthLong,
+          gravity: Toast.bottom,
+        );
+      } catch (e) {
+        novoTreino["_id"] = DateTime.now().millisecondsSinceEpoch;
+        estadoApp.adicionarTreino(novoTreino);
+        Toast.show(
+          "Treino salvo localmente: $e",
+          duration: Toast.lengthLong,
+          gravity: Toast.bottom,
+        );
+      }
     }
   }
 

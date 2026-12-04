@@ -1,9 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:runtrack/componentes/cartao_treino.dart';
 import 'package:runtrack/gerenciador_estado.dart';
+import 'package:runtrack/servicos/api_treinos.dart';
 import 'package:toast/toast.dart';
 
 class Treinos extends StatefulWidget {
@@ -15,7 +13,11 @@ class Treinos extends StatefulWidget {
 
 class _TreinosState extends State<Treinos> {
   List<dynamic> _treinos = [];
-  bool _carregandoTreinos = false;
+  bool _carregandoInicial = true;
+  bool _carregandoMais = false;
+  bool _temMais = true;
+  int _paginaAtual = 1;
+  final int _tamanhoPagina = 4;
   String _filtro = "";
 
   final ScrollController _controladorListaTreinos = ScrollController();
@@ -23,9 +25,11 @@ class _TreinosState extends State<Treinos> {
 
   _TreinosState() {
     _controladorListaTreinos.addListener(() {
-      if (_controladorListaTreinos.position.pixels ==
-          _controladorListaTreinos.position.maxScrollExtent) {
-        _carregarTreinos();
+      if (_controladorListaTreinos.position.pixels >=
+          _controladorListaTreinos.position.maxScrollExtent - 120) {
+        if (!_carregandoMais && !_carregandoInicial && _temMais) {
+          _carregarMaisTreinos();
+        }
       }
     });
   }
@@ -33,74 +37,118 @@ class _TreinosState extends State<Treinos> {
   @override
   void initState() {
     super.initState();
-
     ToastContext().init(context);
-
-    _carregarTreinos();
+    _carregarTreinosInicial();
   }
 
-  Future<List<dynamic>> _acessarTreinos() async {
-    final String conteudo = await rootBundle.loadString(
-      "recursos/jsons/treinos.json",
-    );
-    final dynamic dicionario = await json.decode(conteudo);
-
-    return dicionario["treinos"];
+  @override
+  void dispose() {
+    _controladorListaTreinos.dispose();
+    _controladorFiltro.dispose();
+    super.dispose();
   }
 
-  void _carregarTreinos() {
+  Future<void> _carregarTreinosInicial() async {
     setState(() {
-      _carregandoTreinos = true;
+      _carregandoInicial = true;
+      _paginaAtual = 1;
+      _temMais = true;
     });
 
-    if (estadoApp.treinos.isNotEmpty) {
-      _aplicarTreinosNaLista(estadoApp.treinos);
-      return;
+    try {
+      final resposta = await ApiTreinos.buscarTreinosPaginados(
+        pagina: 1,
+        tamanho: _tamanhoPagina,
+        busca: _filtro,
+      );
+
+      final List<dynamic> novosTreinos = resposta['treinos'] ?? [];
+      final bool temMais = resposta['tem_mais'] ?? false;
+
+      if (!mounted) return;
+      setState(() {
+        _treinos = novosTreinos;
+        _temMais = temMais;
+        _carregandoInicial = false;
+      });
+
+      _preencherViewport();
+
+      // Sincroniza estadoApp para telas filhas acessarem se necessario
+      estadoApp.inicializarTreinos(_treinos);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _carregandoInicial = false;
+      });
+      Toast.show(
+        "Erro ao conectar ao serviço de treinos: $e",
+        duration: Toast.lengthLong,
+        gravity: Toast.bottom,
+      );
     }
+  }
 
-    _acessarTreinos().then((treinos) async {
-      estadoApp.inicializarTreinos(treinos);
-      _aplicarTreinosNaLista(estadoApp.treinos);
+  // Telas largas podem nao gerar rolagem com 4 itens: preenche a viewport.
+  void _preencherViewport() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controladorListaTreinos.hasClients) return;
+      if (_temMais &&
+          !_carregandoMais &&
+          _controladorListaTreinos.position.maxScrollExtent <= 0) {
+        _carregarMaisTreinos();
+      }
     });
   }
 
-  void _aplicarTreinosNaLista(List<dynamic> listaFonte) {
-    setState(() {
-      if (_filtro.isNotEmpty) {
-        _treinos = listaFonte
-            .where(
-              (t) =>
-                  t["workout"]["name"]
-                      .toString()
-                      .toLowerCase()
-                      .contains(_filtro.toLowerCase()) ||
-                  t["athlete"]["name"]
-                      .toString()
-                      .toLowerCase()
-                      .contains(_filtro.toLowerCase()),
-            )
-            .toList();
-      } else {
-        _treinos = List<dynamic>.from(listaFonte);
-      }
+  Future<void> _carregarMaisTreinos() async {
+    if (_carregandoMais || !_temMais) return;
 
-      _carregandoTreinos = false;
+    setState(() {
+      _carregandoMais = true;
     });
+
+    try {
+      final proximaPagina = _paginaAtual + 1;
+      final resposta = await ApiTreinos.buscarTreinosPaginados(
+        pagina: proximaPagina,
+        tamanho: _tamanhoPagina,
+        busca: _filtro,
+      );
+
+      final List<dynamic> novosTreinos = resposta['treinos'] ?? [];
+      final bool temMais = resposta['tem_mais'] ?? false;
+
+      if (!mounted) return;
+      setState(() {
+        _paginaAtual = proximaPagina;
+        _treinos.addAll(novosTreinos);
+        _temMais = temMais;
+        _carregandoMais = false;
+      });
+      _preencherViewport();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _carregandoMais = false;
+      });
+      Toast.show(
+        "Falha ao carregar mais dados do back-end",
+        duration: Toast.lengthShort,
+        gravity: Toast.bottom,
+      );
+    }
   }
 
   Future<void> _atualizarTreinos() async {
-    _treinos = [];
     _controladorFiltro.text = "";
     _filtro = "";
-
-    _carregarTreinos();
+    await _carregarTreinosInicial();
   }
 
   void _aplicarFiltro(String filtro) {
     _filtro = filtro;
-    _treinos.clear();
-
-    _carregarTreinos();
+    _carregarTreinosInicial();
   }
 
   @override
@@ -122,11 +170,16 @@ class _TreinosState extends State<Treinos> {
                 onSubmitted: (filtro) {
                   _aplicarFiltro(filtro);
                 },
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                  border: OutlineInputBorder(),
-                  hintText: "Buscar treinos...",
-                  suffixIcon: Icon(Icons.search),
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                  border: const OutlineInputBorder(),
+                  hintText: "Buscar treinos no back-end...",
+                  suffixIcon: IconButton(
+                    icon: const Icon(Icons.search),
+                    onPressed: () {
+                      _aplicarFiltro(_controladorFiltro.text);
+                    },
+                  ),
                 ),
               ),
             ),
@@ -164,13 +217,24 @@ class _TreinosState extends State<Treinos> {
               label: const Text("Novo Treino"),
             )
           : null,
-      body: _carregandoTreinos
-          ? const Center(child: CircularProgressIndicator())
+      body: _carregandoInicial
+          ? const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text(
+                    "Carregando treinos do container Docker...",
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                ],
+              ),
+            )
           : LayoutBuilder(
               builder: (context, constraints) {
                 final double width = constraints.maxWidth;
 
-                // Calibra dinamicamente o aspect ratio para a proporção ideal
                 double childAspectRatio = 0.76;
                 if (width < 380) {
                   childAspectRatio = 0.72;
@@ -180,25 +244,95 @@ class _TreinosState extends State<Treinos> {
                   childAspectRatio = 0.82;
                 }
 
+                if (_treinos.isEmpty) {
+                  return RefreshIndicator(
+                    color: Colors.blueAccent,
+                    onRefresh: () => _atualizarTreinos(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        SizedBox(height: 120),
+                        Center(
+                          child: Column(
+                            children: [
+                              Icon(Icons.directions_run, size: 48, color: Colors.grey),
+                              SizedBox(height: 8),
+                              Text(
+                                "Nenhum treino encontrado no back-end.",
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
                 return RefreshIndicator(
                   color: Colors.blueAccent,
                   onRefresh: () => _atualizarTreinos(),
-                  child: GridView.builder(
+                  child: CustomScrollView(
                     controller: _controladorListaTreinos,
-                    scrollDirection: Axis.vertical,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    padding: const EdgeInsets.all(8),
-                    gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 340,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
-                      childAspectRatio: childAspectRatio,
-                    ),
-                    itemCount: _treinos.length,
-                    itemBuilder: (context, index) {
-                      return CartaoTreino(treino: _treinos[index]);
-                    },
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.all(8),
+                        sliver: SliverGrid(
+                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                            maxCrossAxisExtent: 340,
+                            crossAxisSpacing: 8,
+                            mainAxisSpacing: 8,
+                            childAspectRatio: childAspectRatio,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) {
+                              return CartaoTreino(treino: _treinos[index]);
+                            },
+                            childCount: _treinos.length,
+                          ),
+                        ),
+                      ),
+                      if (_carregandoMais)
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 20),
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text(
+                                    "Lazy-loading: carregando mais dados do back-end...",
+                                    style: TextStyle(
+                                      color: Colors.blueAccent,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (!_temMais && _treinos.isNotEmpty)
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Center(
+                              child: Text(
+                                "✓ Todos os dados do back-end foram carregados.",
+                                style: TextStyle(color: Colors.grey, fontSize: 12),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },

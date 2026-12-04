@@ -39,6 +39,7 @@ dependencies:
   share_plus: ^13.3.0
   toast: ^0.3.0
   page_view_dot_indicator: ^2.1.0
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -63,8 +64,6 @@ flutter:
   uses-material-design: true
 
   assets:
-    - recursos/jsons/treinos.json
-    - recursos/jsons/comentarios.json
     - recursos/imagens/avatar.png
     - recursos/imagens/treino.jpeg
 

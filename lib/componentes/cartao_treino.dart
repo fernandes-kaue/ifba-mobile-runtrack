@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:runtrack/gerenciador_estado.dart';
+import 'package:runtrack/servicos/api_config.dart';
 
 class CartaoTreino extends StatelessWidget {
   final dynamic treino;
@@ -10,6 +11,8 @@ class CartaoTreino extends StatelessWidget {
   Widget build(BuildContext context) {
     final workout = treino["workout"] ?? {};
     final athlete = treino["athlete"] ?? {};
+    final nomeImagem = workout["image"] ?? "treino.jpeg";
+    final nomeAvatar = athlete["avatar"] ?? "avatar.png";
 
     return GestureDetector(
       onTap: () => {estadoApp.exibirDetalhes(treino["_id"])},
@@ -24,9 +27,13 @@ class CartaoTreino extends StatelessWidget {
           children: [
             AspectRatio(
               aspectRatio: 16 / 9,
-              child: Image.asset(
-                "recursos/imagens/treino.jpeg",
+              child: Image.network(
+                "${ApiConfig.urlArquivos}/imagens/$nomeImagem",
                 fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) => Image.asset(
+                  "recursos/imagens/treino.jpeg",
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             Padding(
@@ -35,7 +42,10 @@ class CartaoTreino extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundImage: const AssetImage("recursos/imagens/avatar.png"),
+                    backgroundImage: NetworkImage(
+                      "${ApiConfig.urlArquivos}/imagens/$nomeAvatar",
+                    ),
+                    onBackgroundImageError: (error, stackTrace) {},
                     backgroundColor: Colors.grey.shade200,
                   ),
                   const SizedBox(width: 8),

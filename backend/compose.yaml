@@ -1,0 +1,80 @@
+services:
+  banco_dados:
+    image: postgres:16-alpine
+    container_name: runtrack_banco
+    hostname: banco_dados
+    restart: always
+    environment:
+      POSTGRES_USER: runtrack
+      POSTGRES_PASSWORD: runtrack123
+      POSTGRES_DB: runtrack_db
+    ports:
+      - "5439:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./banco_dados/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U runtrack -d runtrack_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  servico_treinos:
+    build:
+      context: ./servico_treinos
+      dockerfile: Dockerfile
+    container_name: runtrack_treinos
+    hostname: treinos
+    restart: always
+    environment:
+      PORT: 5051
+      BANCO_HOST: banco_dados
+      BANCO_PORT: 5432
+      BANCO_NOME: runtrack_db
+      BANCO_USUARIO: runtrack
+      BANCO_SENHA: runtrack123
+    ports:
+      - "5051:5051"
+    depends_on:
+      banco_dados:
+        condition: service_healthy
+    volumes:
+      - ./servico_treinos/src:/servico/src
+
+  servico_comentarios:
+    build:
+      context: ./servico_comentarios
+      dockerfile: Dockerfile
+    container_name: runtrack_comentarios
+    hostname: comentarios
+    restart: always
+    environment:
+      PORT: 5052
+      BANCO_HOST: banco_dados
+      BANCO_PORT: 5432
+      BANCO_NOME: runtrack_db
+      BANCO_USUARIO: runtrack
+      BANCO_SENHA: runtrack123
+    ports:
+      - "5052:5052"
+    depends_on:
+      banco_dados:
+        condition: service_healthy
+    volumes:
+      - ./servico_comentarios/src:/servico/src
+
+  servidor_arquivos:
+    build:
+      context: ./servidor_arquivos
+      dockerfile: Dockerfile
+    container_name: runtrack_arquivos
+    hostname: arquivos
+    restart: always
+    ports:
+      - "5053:80"
+    volumes:
+      - ./servidor_arquivos/imagens:/usr/share/nginx/html/imagens:ro
+
+volumes:
+  pgdata:
+
