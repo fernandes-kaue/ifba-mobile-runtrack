@@ -42,7 +42,7 @@ PROJETO/
 ├── backend/
 │   ├── compose.yaml                         # Orquestrador Docker Compose
 │   ├── banco_dados/
-│   │   └── init.sql                         # DDL das tabelas e carga inicial de 12 treinos
+│   │   └── init.sql                         # DDL das tabelas e carga inicial de 24 treinos
 │   ├── servico_treinos/
 │   │   ├── Dockerfile                       # Imagem Python 3.12
 │   │   ├── requirements.txt                 # Flask, Flask-Cors, psycopg2-binary

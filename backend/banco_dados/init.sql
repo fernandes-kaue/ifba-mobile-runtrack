@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS comentarios (
     content TEXT NOT NULL
 );
 
--- Seed de Treinos (12 treinos para demonstrar lazy-loading fluido)
+-- Seed de Treinos (24 treinos para demonstrar lazy-loading fluido)
 INSERT INTO treinos (id, datetime, athlete_name, athlete_avatar, likes, workout_name, workout_description, workout_type, distance_km, duration_min, pace, elevation_m, image) VALUES
 (1, '2026-09-27T08:00:00', 'Kauê Fernandes', 'avatar.png', 14, 'Longão de Domingo na Orla', 'Treino com sensação ótima, temperatura amena e hidratação a cada 4 km. Foco em manter o ritmo constante.', 'Longo', 16.2, 92, '5:40 min/km', 85, 'treino.jpeg'),
 (2, '2026-09-26T17:30:00', 'Carlos Silva', 'avatar.png', 9, 'Tiros na Pista de Atletismo', 'Aquecimento 2 km + 8x 400m em ritmo forte com 1 min de intervalo + desaquecimento 2 km.', 'Intervalado', 8.0, 39, '4:52 min/km', 12, 'treino.jpeg'),
@@ -39,7 +39,19 @@ INSERT INTO treinos (id, datetime, athlete_name, athlete_avatar, likes, workout_
 (9, '2026-09-19T16:45:00', 'Mariana Souza', 'avatar.png', 12, 'Rodagem com Amigos no Bosque', 'Trote descontraído em grupo para finalizar a semana. Clima agradável e boa conversa.', 'Regenerativo', 6.8, 41, '6:01 min/km', 52, 'treino.jpeg'),
 (10, '2026-09-18T06:15:00', 'Aline Costa', 'avatar.png', 10, 'Treino Progressivo de Sábado', 'Início em 5:40 min/km finalizando o último quilômetro em 4:40 min/km. Excelente resposta cardíaca.', 'Longo', 11.5, 59, '5:07 min/km', 70, 'treino.jpeg'),
 (11, '2026-09-17T17:50:00', 'Pedro Henrique', 'avatar.png', 5, 'Sprint Final na Lagoa', 'Volta rápida na lagoa para testar nova sapatilha de corrida. Ritmo forte do início ao fim.', 'Tempo Run', 5.0, 23, '4:36 min/km', 15, 'treino.jpeg'),
-(12, '2026-09-16T05:50:00', 'Kauê Fernandes', 'avatar.png', 24, 'Longo Preparatório Meia Maratona', 'Simulação oficial de percurso de 21 km com gel a cada 7 km. Preparação física atingindo o ápice.', 'Longo', 21.1, 118, '5:35 min/km', 140, 'treino.jpeg')
+(12, '2026-09-16T05:50:00', 'Kauê Fernandes', 'avatar.png', 24, 'Longo Preparatório Meia Maratona', 'Simulação oficial de percurso de 21 km com gel a cada 7 km. Preparação física atingindo o ápice.', 'Longo', 21.1, 118, '5:35 min/km', 140, 'treino.jpeg'),
+(13, '2026-11-03T06:20:00', 'Kauê Fernandes', 'avatar.png', 16, 'Recuperação Pós-Prova', 'Trote leve para soltar as pernas depois da prova de 10 km. Foco em respiração e cadência baixa.', 'Regenerativo', 5.2, 33, '6:21 min/km', 22, 'treino.jpeg'),
+(14, '2026-11-05T18:40:00', 'Júlia Ramos', 'avatar.png', 9, 'Intervalado 6x800m', 'Aquecimento de 1,5 km + 6 séries de 800 m em ritmo forte com 2 min de trote entre elas.', 'Intervalado', 8.4, 41, '4:53 min/km', 16, 'treino.jpeg'),
+(15, '2026-11-07T07:10:00', 'Carlos Silva', 'avatar.png', 13, 'Longão da Serra', 'Percurso com subidas longas e descidas técnicas. Trabalho de força e resistência em altitude.', 'Longo', 18.0, 105, '5:50 min/km', 320, 'treino.jpeg'),
+(16, '2026-11-09T17:30:00', 'Mariana Souza', 'avatar.png', 7, 'Fartlek de 30 Minutos', 'Alternância de 2 min forte e 1 min leve durante 30 minutos, sem pausa total.', 'Fartlek', 7.5, 38, '5:04 min/km', 35, 'treino.jpeg'),
+(17, '2026-11-12T06:00:00', 'Pedro Henrique', 'avatar.png', 11, 'Tempo Run 8 km', 'Blocos de 2 km em ritmo de prova com 1 min de recuperação entre os blocos.', 'Tempo Run', 8.0, 37, '4:38 min/km', 24, 'treino.jpeg'),
+(18, '2026-11-14T07:45:00', 'Aline Costa', 'avatar.png', 14, 'Trail no Morro do Cruzeiro', 'Trilha com trechos técnicos, pedras e muita subida. Ritmo controlado para evitar torções.', 'Trail', 10.5, 78, '7:26 min/km', 410, 'treino.jpeg'),
+(19, '2026-11-17T18:20:00', 'Rafael Lima', 'avatar.png', 6, 'Rodagem Noturna', 'Corrida leve após o trabalho para manter a consistência semanal. Iluminação e segurança em primeiro lugar.', 'Regenerativo', 6.0, 37, '6:10 min/km', 28, 'treino.jpeg'),
+(20, '2026-11-19T05:50:00', 'Kauê Fernandes', 'avatar.png', 21, 'Progressivo 12 km', 'Começou em 5:50 min/km e terminou em 4:45 no último quilômetro. Excelente controle de ritmo.', 'Progressivo', 12.0, 64, '5:20 min/km', 90, 'treino.jpeg'),
+(21, '2026-11-22T08:00:00', 'Beatriz Nunes', 'avatar.png', 8, 'Primeiro Longo de 15 km', 'Estreia na distância com hidratação a cada 5 km. Ritmo confortável do início ao fim.', 'Longo', 15.0, 94, '6:16 min/km', 110, 'treino.jpeg'),
+(22, '2026-11-24T17:40:00', 'Lucas Almeida', 'avatar.png', 5, 'Tiros Curtos na Pista', 'Aquecimento + 10x 200 m em velocidade com 1 min de trote entre os tiros + desaquecimento.', 'Intervalado', 6.2, 30, '4:50 min/km', 10, 'treino.jpeg'),
+(23, '2026-11-26T06:30:00', 'Fernanda Rocha', 'avatar.png', 10, 'Subidas Repetidas no Parque', '6 repetições de 300 m em subida forte com descida leve para recuperação ativa.', 'Fartlek', 8.8, 52, '5:54 min/km', 180, 'treino.jpeg'),
+(24, '2026-11-28T07:20:00', 'Kauê Fernandes', 'avatar.png', 27, 'Longo de 24 km com Géis', 'Preparação para maratona com gel a cada 8 km. Foco em nutrição e ritmo constante.', 'Longo', 24.0, 136, '5:40 min/km', 160, 'treino.jpeg')
 ON CONFLICT (id) DO NOTHING;
 
 SELECT setval('treinos_id_seq', (SELECT MAX(id) FROM treinos));
