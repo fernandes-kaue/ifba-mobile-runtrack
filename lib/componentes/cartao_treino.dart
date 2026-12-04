@@ -19,20 +19,19 @@ class CartaoTreino extends StatelessWidget {
       child: Card(
         elevation: 2,
         clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 16 / 9,
+            Expanded(
               child: Image.network(
                 "${ApiConfig.urlArquivos}/imagens/$nomeImagem",
                 fit: BoxFit.cover,
+                width: double.infinity,
                 errorBuilder: (context, error, stackTrace) => Image.asset(
                   "recursos/imagens/treino.jpeg",
                   fit: BoxFit.cover,
+                  width: double.infinity,
                 ),
               ),
             ),

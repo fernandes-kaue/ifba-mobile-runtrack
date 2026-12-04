@@ -49,6 +49,9 @@ class _TreinosState extends State<Treinos> {
   }
 
   Future<void> _carregarTreinosInicial() async {
+    if (_controladorListaTreinos.hasClients) {
+      _controladorListaTreinos.jumpTo(0);
+    }
     setState(() {
       _carregandoInicial = true;
       _paginaAtual = 1;
@@ -72,10 +75,9 @@ class _TreinosState extends State<Treinos> {
         _carregandoInicial = false;
       });
 
-      _preencherViewport();
-
       // Sincroniza estadoApp para telas filhas acessarem se necessario
       estadoApp.inicializarTreinos(_treinos);
+      _garantirRolagem();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -89,8 +91,9 @@ class _TreinosState extends State<Treinos> {
     }
   }
 
-  // Telas largas podem nao gerar rolagem com 4 itens: preenche a viewport.
-  void _preencherViewport() {
+  // Uma pagina = uma tela cheia. Se nao houver rolagem, busca mais uma
+  // pagina para o usuario conseguir rolar e acionar o lazy-loading.
+  void _garantirRolagem() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_controladorListaTreinos.hasClients) return;
       if (_temMais &&
@@ -117,7 +120,8 @@ class _TreinosState extends State<Treinos> {
       );
 
       final List<dynamic> novosTreinos = resposta['treinos'] ?? [];
-      final bool temMais = resposta['tem_mais'] ?? false;
+      final bool temMais =
+          (resposta['tem_mais'] ?? false) && novosTreinos.isNotEmpty;
 
       if (!mounted) return;
       setState(() {
@@ -126,7 +130,7 @@ class _TreinosState extends State<Treinos> {
         _temMais = temMais;
         _carregandoMais = false;
       });
-      _preencherViewport();
+      _garantirRolagem();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -236,16 +240,11 @@ class _TreinosState extends State<Treinos> {
                 constraints: const BoxConstraints(maxWidth: 440),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final double width = constraints.maxWidth;
-
-                    double childAspectRatio = 0.76;
-                    if (width < 380) {
-                      childAspectRatio = 0.72;
-                    } else if (width > 600 && width <= 900) {
-                      childAspectRatio = 0.78;
-                    } else if (width > 900) {
-                      childAspectRatio = 0.82;
-                    }
+                    // Cada pagina ocupa exatamente a tela: 4 cards (2x2).
+                    final double larguraCard = (constraints.maxWidth - 24) / 2;
+                    final double alturaCard = (constraints.maxHeight - 24) / 2;
+                    final double proporcaoCard =
+                        larguraCard / (alturaCard > 0 ? alturaCard : 1);
 
                     if (_treinos.isEmpty) {
                       return RefreshIndicator(
@@ -283,22 +282,39 @@ class _TreinosState extends State<Treinos> {
                         controller: _controladorListaTreinos,
                         physics: const AlwaysScrollableScrollPhysics(),
                         slivers: [
-                          SliverPadding(
-                            padding: const EdgeInsets.all(8),
-                            sliver: SliverGrid(
-                              gridDelegate:
-                                  SliverGridDelegateWithMaxCrossAxisExtent(
-                                    maxCrossAxisExtent: 340,
-                                    crossAxisSpacing: 8,
-                                    mainAxisSpacing: 8,
-                                    childAspectRatio: childAspectRatio,
+                          SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (context, paginaVisual) {
+                                final inicio = paginaVisual * _tamanhoPagina;
+                                final fim = (inicio + _tamanhoPagina).clamp(
+                                  0,
+                                  _treinos.length,
+                                );
+                                final itens = _treinos.sublist(inicio, fim);
+
+                                return SizedBox(
+                                  height: constraints.maxHeight,
+                                  child: GridView.builder(
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    padding: const EdgeInsets.all(8),
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 2,
+                                          crossAxisSpacing: 8,
+                                          mainAxisSpacing: 8,
+                                          childAspectRatio: proporcaoCard,
+                                        ),
+                                    itemCount: itens.length,
+                                    itemBuilder: (context, index) {
+                                      return CartaoTreino(treino: itens[index]);
+                                    },
                                   ),
-                              delegate: SliverChildBuilderDelegate((
-                                context,
-                                index,
-                              ) {
-                                return CartaoTreino(treino: _treinos[index]);
-                              }, childCount: _treinos.length),
+                                );
+                              },
+                              childCount:
+                                  (_treinos.length + _tamanhoPagina - 1) ~/
+                                  _tamanhoPagina,
                             ),
                           ),
                           if (_carregandoMais)
