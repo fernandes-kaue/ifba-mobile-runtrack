@@ -35,9 +35,12 @@ class ApiComentarios {
     }
   }
 
-  static Future<bool> excluirComentario(int idComentario) async {
+  static Future<bool> excluirComentario(int idComentario, String email) async {
     final uri = Uri.parse('${ApiConfig.urlComentarios}/comentarios/$idComentario');
-    final resposta = await http.delete(uri).timeout(const Duration(seconds: 5));
+    final resposta = await http.delete(
+      uri,
+      headers: {'X-User-Email': email},
+    ).timeout(const Duration(seconds: 5));
 
     if (resposta.statusCode == 200) {
       return true;

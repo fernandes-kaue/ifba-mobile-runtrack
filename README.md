@@ -27,7 +27,7 @@ Na **Avaliação II**, a arquitetura foi estendida para um modelo cliente-servid
 | **4. Um Serviço Web por Container Docker (Item 4)** | **Serviço 1 (`runtrack_treinos`):** Flask na porta `5051` (feed, treinos, paginação, likes).<br>**Serviço 2 (`runtrack_comentarios`):** Flask na porta `5052` (comentários vinculados, publicação e exclusão). |
 | **5. Banco de Dados e Servidor de Arquivos em Docker (Item 5)** | **Banco de Dados (`runtrack_banco`):** Container PostgreSQL 16 na porta `5439` com persistência em volume.<br>**Servidor de Arquivos (`runtrack_arquivos`):** Container Nginx na porta `5053` servindo imagens de treinos e avatares via HTTP. |
 | **6. Mecanismo de Lazy-Loading (Item 6)** | Implementado no feed principal (`treinos.dart`): os treinos são carregados em lotes de 4 itens via `GET /treinos?pagina=X&tamanho=4`. Ao rolar o feed, o `ScrollController` detecta a aproximação do rodapé, exibe o indicador visual de lazy-loading e anexa dinamicamente os novos dados vindos do container. |
-| **7. Liberdade de Linguagem/Banco (Item 7)** | Back-End construído em Python 3.12 com Flask, Flask-CORS e PostgreSQL 16 com fallback resiliente para SQLite. |
+| **7. Liberdade de Linguagem/Banco (Item 7)** | Back-End construído em Python 3.12 com Flask, Flask-CORS e PostgreSQL 16. |
 | **8 e 9. Vídeo Explicativo de até 4 min (Itens 8 e 9)** | Roteiro estruturado cobrindo a arquitetura em Docker, a demonstração do lazy-loading e operações completas no app. |
 | **10. Repositório Git com Front e Back (Item 10)** | Código unificado contendo o aplicativo Flutter e a pasta `backend/` com `compose.yaml` e `Dockerfile`s. |
 
@@ -114,6 +114,11 @@ flutter run -d linux
 ```bash
 flutter analyze
 flutter test
+
+cd backend
+python3 -m venv /tmp/runtrack-venv
+/tmp/runtrack-venv/bin/pip install -r servico_treinos/requirements.txt -r servico_comentarios/requirements.txt
+/tmp/runtrack-venv/bin/python test_servicos.py
 ```
 
 ---

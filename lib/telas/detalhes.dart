@@ -153,7 +153,7 @@ class _DetalhesState extends State<Detalhes> {
                       somenteLeitura: !usuarioLogadoComentou,
                     ),
                     confirmDismiss: (direction) async {
-                      return await showDialog(
+                      final confirmar = await showDialog<bool>(
                         context: context,
                         builder: (BuildContext context) {
                           return AlertDialog(
@@ -175,29 +175,29 @@ class _DetalhesState extends State<Detalhes> {
                           );
                         },
                       );
-                    },
-                    onDismissed: (direction) async {
-                      final comentarioRemovido = _comentarios[index];
-                      setState(() {
-                        _comentarios.removeAt(index);
-                      });
+                      if (confirmar != true) return false;
 
                       try {
                         await ApiComentarios.excluirComentario(
-                          comentarioRemovido["_id"],
+                          _comentarios[index]["_id"],
+                          estadoApp.usuario!.email,
                         );
-                        Toast.show(
-                          "Comentário excluído no servidor",
-                          duration: Toast.lengthLong,
-                          gravity: Toast.bottom,
-                        );
+                        return true;
                       } catch (e) {
                         Toast.show(
                           "Falha ao excluir no servidor: $e",
                           duration: Toast.lengthLong,
                           gravity: Toast.bottom,
                         );
+                        return false;
                       }
+                    },
+                    onDismissed: (direction) {
+                      Toast.show(
+                        "Comentário excluído no servidor",
+                        duration: Toast.lengthLong,
+                        gravity: Toast.bottom,
+                      );
                     },
                   ),
                 );

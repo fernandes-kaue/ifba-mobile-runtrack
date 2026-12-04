@@ -231,111 +231,126 @@ class _TreinosState extends State<Treinos> {
                 ],
               ),
             )
-          : LayoutBuilder(
-              builder: (context, constraints) {
-                final double width = constraints.maxWidth;
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final double width = constraints.maxWidth;
 
-                double childAspectRatio = 0.76;
-                if (width < 380) {
-                  childAspectRatio = 0.72;
-                } else if (width > 600 && width <= 900) {
-                  childAspectRatio = 0.78;
-                } else if (width > 900) {
-                  childAspectRatio = 0.82;
-                }
+                    double childAspectRatio = 0.76;
+                    if (width < 380) {
+                      childAspectRatio = 0.72;
+                    } else if (width > 600 && width <= 900) {
+                      childAspectRatio = 0.78;
+                    } else if (width > 900) {
+                      childAspectRatio = 0.82;
+                    }
 
-                if (_treinos.isEmpty) {
-                  return RefreshIndicator(
-                    color: Colors.blueAccent,
-                    onRefresh: () => _atualizarTreinos(),
-                    child: ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: const [
-                        SizedBox(height: 120),
-                        Center(
-                          child: Column(
-                            children: [
-                              Icon(Icons.directions_run, size: 48, color: Colors.grey),
-                              SizedBox(height: 8),
-                              Text(
-                                "Nenhum treino encontrado no back-end.",
-                                style: TextStyle(color: Colors.grey),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }
-
-                return RefreshIndicator(
-                  color: Colors.blueAccent,
-                  onRefresh: () => _atualizarTreinos(),
-                  child: CustomScrollView(
-                    controller: _controladorListaTreinos,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      SliverPadding(
-                        padding: const EdgeInsets.all(8),
-                        sliver: SliverGrid(
-                          gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                            maxCrossAxisExtent: 340,
-                            crossAxisSpacing: 8,
-                            mainAxisSpacing: 8,
-                            childAspectRatio: childAspectRatio,
-                          ),
-                          delegate: SliverChildBuilderDelegate(
-                            (context, index) {
-                              return CartaoTreino(treino: _treinos[index]);
-                            },
-                            childCount: _treinos.length,
-                          ),
-                        ),
-                      ),
-                      if (_carregandoMais)
-                        const SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 20),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                    if (_treinos.isEmpty) {
+                      return RefreshIndicator(
+                        color: Colors.blueAccent,
+                        onRefresh: () => _atualizarTreinos(),
+                        child: ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: const [
+                            SizedBox(height: 120),
+                            Center(
+                              child: Column(
                                 children: [
-                                  SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                  Icon(
+                                    Icons.directions_run,
+                                    size: 48,
+                                    color: Colors.grey,
                                   ),
-                                  SizedBox(width: 10),
+                                  SizedBox(height: 8),
                                   Text(
-                                    "Lazy-loading: carregando mais dados do back-end...",
-                                    style: TextStyle(
-                                      color: Colors.blueAccent,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                                    "Nenhum treino encontrado no back-end.",
+                                    style: TextStyle(color: Colors.grey),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      if (!_temMais && _treinos.isNotEmpty)
-                        const SliverToBoxAdapter(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            child: Center(
-                              child: Text(
-                                "✓ Todos os dados do back-end foram carregados.",
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
-                              ),
+                      );
+                    }
+
+                    return RefreshIndicator(
+                      color: Colors.blueAccent,
+                      onRefresh: () => _atualizarTreinos(),
+                      child: CustomScrollView(
+                        controller: _controladorListaTreinos,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          SliverPadding(
+                            padding: const EdgeInsets.all(8),
+                            sliver: SliverGrid(
+                              gridDelegate:
+                                  SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 340,
+                                    crossAxisSpacing: 8,
+                                    mainAxisSpacing: 8,
+                                    childAspectRatio: childAspectRatio,
+                                  ),
+                              delegate: SliverChildBuilderDelegate((
+                                context,
+                                index,
+                              ) {
+                                return CartaoTreino(treino: _treinos[index]);
+                              }, childCount: _treinos.length),
                             ),
                           ),
-                        ),
-                    ],
-                  ),
-                );
-              },
+                          if (_carregandoMais)
+                            const SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 20),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        "Lazy-loading: carregando mais dados do back-end...",
+                                        style: TextStyle(
+                                          color: Colors.blueAccent,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          if (!_temMais && _treinos.isNotEmpty)
+                            const SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                child: Center(
+                                  child: Text(
+                                    "✓ Todos os dados do back-end foram carregados.",
+                                    style: TextStyle(
+                                      color: Colors.grey,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
     );
   }

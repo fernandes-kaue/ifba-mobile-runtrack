@@ -22,9 +22,9 @@ class GerenciadorEstado extends ChangeNotifier {
   bool get comentariosCarregados => _comentariosCarregados;
 
   void inicializarTreinos(List<dynamic> lista) {
-    if (_treinos.isEmpty) {
-      _treinos.addAll(lista);
-    }
+    _treinos
+      ..clear()
+      ..addAll(lista);
   }
 
   void adicionarTreino(dynamic novoTreino) {
